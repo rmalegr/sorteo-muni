@@ -35,10 +35,7 @@ function RaffleContent() {
     audioInstance.preload = 'auto';
     setAudio(audioInstance);
 
-    if (participants.length === 0) {
-      setParticipants(defaultParticipants);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    setParticipants(defaultParticipants);
   }, []);
 
   const handleParticipantsLoad = (newParticipants: string[]) => {
