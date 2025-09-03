@@ -9,9 +9,10 @@ import ParticipantList from '@/components/participant-list';
 import WinnerModal from '@/components/winner-modal';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, PartyPopper, Users, Ticket, LogOut } from 'lucide-react';
+import { Loader2, PartyPopper, Users, LogOut } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
+import MainLogo from '@/components/main-logo';
 
 const defaultParticipants = [
   'Ana García',
@@ -133,8 +134,10 @@ function RafflePage() {
       <main className="container mx-auto flex min-h-screen flex-col items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-2xl space-y-8">
           <header className="text-center">
-            <h1 className="flex items-center justify-center gap-3 text-4xl font-black tracking-tight sm:text-5xl md:text-6xl font-headline bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
-              <Ticket className="h-10 w-10 sm:h-12 sm:w-12 text-primary" />
+             <div className="flex justify-center mb-4">
+                <MainLogo className="w-24 h-24 sm:w-32 sm:h-32 text-primary" />
+              </div>
+            <h1 className="text-4xl font-black tracking-tight sm:text-5xl md:text-6xl font-headline bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
               Sorteo Rápido
             </h1>
             <p className="mt-4 text-lg text-muted-foreground">
