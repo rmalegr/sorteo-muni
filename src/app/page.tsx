@@ -11,8 +11,19 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, PartyPopper, Users, LogOut } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import Link from 'next/link';
 import Image from 'next/image';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+
 
 const defaultParticipants = [
   'Ana García',
@@ -125,16 +136,32 @@ function RafflePage() {
   return (
     <>
       <div className="absolute top-4 right-4">
-        <Link href="/admin">
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
             <Button variant="ghost" size="icon">
-                <LogOut className="h-6 w-6" />
+              <LogOut className="h-6 w-6" />
             </Button>
-        </Link>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Gracias por participar en el sorteo.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+              <AlertDialogAction onClick={() => router.push('/admin')}>
+                Continuar
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
       <main className="container mx-auto flex min-h-screen flex-col items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-2xl space-y-8">
-          <header className="text-left">
-             <div className="flex justify-start mb-4">
+          <header className="w-full text-left">
+             <div className="flex items-center gap-4 mb-4">
                 <Image
                   src="/logo-muni.png"
                   alt="Sorteo Rápido Logo"
@@ -143,12 +170,15 @@ function RafflePage() {
                   className="rounded-full"
                   data-ai-hint="logo prize"
                 />
+                <div>
+                   <h1 className="text-4xl font-black tracking-tight sm:text-5xl md:text-6xl font-headline bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
+                    Sorteo Rápido
+                   </h1>
+                </div>
               </div>
-            <h1 className="text-4xl font-black tracking-tight sm:text-5xl md:text-6xl font-headline bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
-              Sorteo Rápido
-            </h1>
+            
             <p className="mt-4 text-lg text-muted-foreground">
-             Texto alternativo Importa un CSV, presiona el botón y descubre al ganador con una celebración espectacular.
+             Importa un CSV, presiona el botón y descubre al ganador con una celebración espectacular.
             </p>
           </header>
 
