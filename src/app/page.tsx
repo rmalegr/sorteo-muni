@@ -8,9 +8,8 @@ import ParticipantList from '@/components/participant-list';
 import WinnerModal from '@/components/winner-modal';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, PartyPopper, Users, LogOut, RotateCcw } from 'lucide-react';
+import { Loader2, PartyPopper, Users, LogOut } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import Image from 'next/image';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -154,14 +153,6 @@ function RafflePage() {
         <div className="w-full max-w-2xl space-y-8">
           <header className="w-full text-left">
              <div className="flex items-center gap-4 mb-4">
-                <Image
-                  src="/logo-muni.png"
-                  alt="Sorteo Rápido Logo"
-                  width={64}
-                  height={64}
-                  className="rounded-full"
-                  data-ai-hint="logo prize"
-                />
                 <div>
                    <h1 className="text-4xl font-black tracking-tight sm:text-5xl md:text-6xl font-headline bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
                     Sorteo Rápido
