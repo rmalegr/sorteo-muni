@@ -3,13 +3,12 @@
 
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import type { CelebrationData } from '@/lib/types';
 import ParticipantUploader from '@/components/participant-uploader';
 import ParticipantList from '@/components/participant-list';
 import WinnerModal from '@/components/winner-modal';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, PartyPopper, Users, LogOut } from 'lucide-react';
+import { Loader2, PartyPopper, Users, LogOut, RotateCcw } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import Image from 'next/image';
 import {
@@ -41,7 +40,6 @@ const defaultParticipants = [
 function RafflePage() {
   const [participants, setParticipants] = useState<string[]>([]);
   const [winner, setWinner] = useState<string | null>(null);
-  const [celebrationData, setCelebrationData] = useState<CelebrationData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
   const { toast } = useToast();
@@ -89,10 +87,6 @@ function RafflePage() {
     try {
       const winnerName = participants[Math.floor(Math.random() * participants.length)];
       setWinner(winnerName);
-
-      setCelebrationData({
-        animationPrompt: '¡Una explosión de confeti y celebración para el ganador!',
-      });
       
       if (audio) {
         audio.currentTime = 0;
@@ -115,7 +109,6 @@ function RafflePage() {
   const handleReset = (showToast = true) => {
     setParticipants([]);
     setWinner(null);
-    setCelebrationData(null);
     if (showToast) {
       toast({
         title: 'Sorteo reiniciado',
@@ -126,7 +119,6 @@ function RafflePage() {
 
   const handleModalClose = () => {
     setWinner(null);
-    setCelebrationData(null);
     if (audio) {
       audio.pause();
       audio.currentTime = 0;
@@ -138,7 +130,7 @@ function RafflePage() {
       <div className="absolute top-4 right-4">
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button variant="ghost" size="icon">
+            <Button variant="ghost" size="icon" onClick={() => router.push('/admin')}>
               <LogOut className="h-6 w-6" />
             </Button>
           </AlertDialogTrigger>
@@ -165,8 +157,8 @@ function RafflePage() {
                 <Image
                   src="/logo-muni.png"
                   alt="Sorteo Rápido Logo"
-                  width={128}
-                  height={128}
+                  width={64}
+                  height={64}
                   className="rounded-full"
                   data-ai-hint="logo prize"
                 />
@@ -217,12 +209,11 @@ function RafflePage() {
           </div>
         </div>
       </main>
-      {winner && celebrationData && (
+      {winner && (
         <WinnerModal
           isOpen={!!winner}
           onClose={handleModalClose}
           winnerName={winner}
-          celebrationData={celebrationData}
         />
       )}
     </>

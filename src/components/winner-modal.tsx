@@ -5,21 +5,18 @@ import { useMemo } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Award } from 'lucide-react';
-import type { CelebrationData } from '@/lib/types';
-
 
 interface WinnerModalProps {
   isOpen: boolean;
   onClose: () => void;
   winnerName: string;
-  celebrationData: CelebrationData;
 }
 
 const ConfettiPiece = ({ id, style }: { id: number, style: React.CSSProperties }) => (
     <div key={id} className="absolute h-3 w-2 top-[-20px]" style={style} />
 );
 
-const WinnerModal = ({ isOpen, onClose, winnerName, celebrationData }: WinnerModalProps) => {
+const WinnerModal = ({ isOpen, onClose, winnerName }: WinnerModalProps) => {
 
   const confettiPieces = useMemo(() => {
       if (!isOpen) return [];
@@ -71,7 +68,7 @@ const WinnerModal = ({ isOpen, onClose, winnerName, celebrationData }: WinnerMod
                 <h2 className="text-2xl font-bold text-muted-foreground mt-4">¡Felicidades!</h2>
                 <h1 className="text-5xl font-black text-primary my-2 break-words">{winnerName}</h1>
                 <p className="text-lg font-semibold text-foreground">¡Eres el ganador!</p>
-                <p className="text-sm text-muted-foreground mt-4 italic max-w-xs">{celebrationData.animationPrompt}</p>
+                <p className="text-sm text-muted-foreground mt-4 italic max-w-xs">¡Una explosión de confeti y celebración para el ganador!</p>
                 <Button onClick={onClose} className="mt-8">
                     Cerrar
                 </Button>

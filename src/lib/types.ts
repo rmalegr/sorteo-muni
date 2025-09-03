@@ -1,4 +1,2 @@
 
-export interface CelebrationData {
-  animationPrompt: string;
-}
+export {};
