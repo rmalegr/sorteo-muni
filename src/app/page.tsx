@@ -31,10 +31,10 @@ function RaffleContent() {
   const { toast } = useToast();
 
   useEffect(() => {
+    // This effect runs only once on the client after hydration
     const audioInstance = new Audio('/celebration.mp3');
     audioInstance.preload = 'auto';
     setAudio(audioInstance);
-
     setParticipants(defaultParticipants);
   }, []);
 
@@ -57,7 +57,8 @@ function RaffleContent() {
     }
 
     setIsLoading(true);
-    await new Promise(resolve => setTimeout(resolve, 500));
+    // Simulate suspense
+    await new Promise(resolve => setTimeout(resolve, 500)); 
 
     try {
       const winnerName = participants[Math.floor(Math.random() * participants.length)];
@@ -176,6 +177,7 @@ export default function Home() {
   }, []);
 
   if (!isClient) {
+    // Render a loading state on the server and during initial client render
     return (
       <div className="container mx-auto flex min-h-screen flex-col items-center justify-center">
         <Loader2 className="animate-spin" size={48} />
@@ -183,5 +185,6 @@ export default function Home() {
     );
   }
 
+  // Render the actual content only on the client
   return <RaffleContent />;
 }

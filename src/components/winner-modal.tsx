@@ -29,37 +29,44 @@ const WinnerModal = ({ isOpen, onClose, winnerName }: WinnerModalProps) => {
   const [confettiPieces, setConfettiPieces] = useState<ConfettiPieceData[]>([]);
 
   useEffect(() => {
+    let timeoutId: NodeJS.Timeout;
     if (isOpen) {
-      const pieces: ConfettiPieceData[] = [];
-      const colors = ['#007BFF', '#28A745', '#FFD700', '#FFFFFF'];
-      for (let i = 0; i < 100; i++) {
-        pieces.push({
+      const pieces: ConfettiPieceData[] = Array.from({ length: 100 }).map((_, i) => {
+        const colors = ['#007BFF', '#28A745', '#FFD700', '#FFFFFF'];
+        return {
           id: i,
           style: {
             left: `${Math.random() * 100}%`,
             backgroundColor: colors[Math.floor(Math.random() * colors.length)],
             transform: `rotate(${Math.random() * 360}deg)`,
-            transition: `transform 5s linear ${Math.random() * 2}s, opacity 5s linear ${Math.random() * 2}s`,
+            transition: `transform 5s linear, opacity 5s linear`,
             transformOrigin: 'top center',
+            opacity: 1,
           },
-        });
-      }
+        };
+      });
       setConfettiPieces(pieces);
 
-      setTimeout(() => {
+      // We need a short delay to allow React to render the initial state
+      // before we apply the 'falling' state.
+      timeoutId = setTimeout(() => {
         setConfettiPieces(currentPieces => currentPieces.map(p => ({
-            ...p,
-            style: {
-                ...p.style,
-                transform: `translateY(80vh) rotate(${Math.random() * 360 + 720}deg)`,
-                opacity: 0
-            }
+          ...p,
+          style: {
+            ...p.style,
+            transform: `translateY(80vh) rotate(${Math.random() * 360 + 720}deg)`,
+            opacity: 0,
+          }
         })));
       }, 100);
 
     } else {
-        setConfettiPieces([]);
+      setConfettiPieces([]);
     }
+
+    return () => {
+      clearTimeout(timeoutId);
+    };
   }, [isOpen]);
 
   if (!isOpen) return null;
