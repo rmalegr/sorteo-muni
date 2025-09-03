@@ -151,7 +151,7 @@ function RafflePage() {
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancelar</AlertDialogCancel>
-              <AlertDialogAction onClick={() => router.push('/admin')}>
+              <AlertDialogAction onClick={() => window.location.href = 'https://posadas.gov.ar'}>
                 Continuar
               </AlertDialogAction>
             </AlertDialogFooter>
