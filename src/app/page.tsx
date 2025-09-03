@@ -12,7 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, PartyPopper, Users, LogOut } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
-import MainLogo from '@/components/main-logo';
+import Image from 'next/image';
 
 const defaultParticipants = [
   'Ana García',
@@ -135,7 +135,14 @@ function RafflePage() {
         <div className="w-full max-w-2xl space-y-8">
           <header className="text-center">
              <div className="flex justify-center mb-4">
-                <MainLogo className="w-24 h-24 sm:w-32 sm:h-32 text-primary" />
+                <Image
+                  src="https://picsum.photos/128/128"
+                  alt="Sorteo Rápido Logo"
+                  width={128}
+                  height={128}
+                  className="rounded-full"
+                  data-ai-hint="logo prize"
+                />
               </div>
             <h1 className="text-4xl font-black tracking-tight sm:text-5xl md:text-6xl font-headline bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
               Sorteo Rápido
