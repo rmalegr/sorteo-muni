@@ -2,15 +2,15 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import type { CelebrationData } from '@/lib/types';
 import ParticipantUploader from '@/components/participant-uploader';
 import ParticipantList from '@/components/participant-list';
 import WinnerModal from '@/components/winner-modal';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, PartyPopper, Users, RotateCcw } from 'lucide-react';
+import { Loader2, PartyPopper, Users } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 const defaultParticipants = [
   'Ana García',
@@ -25,19 +25,27 @@ const defaultParticipants = [
   'Daniela Sánchez'
 ];
 
-export default function Home() {
-  const [participants, setParticipants] = useState<string[]>(defaultParticipants);
+function RafflePage() {
+  const [participants, setParticipants] = useState<string[]>([]);
   const [winner, setWinner] = useState<string | null>(null);
   const [celebrationData, setCelebrationData] = useState<CelebrationData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
   const { toast } = useToast();
+  const searchParams = useSearchParams();
 
   useEffect(() => {
     // Pre-cargar el audio
     const audioInstance = new Audio('/celebration.mp3');
     audioInstance.preload = 'auto';
     setAudio(audioInstance);
+
+    const reset = searchParams.get('reset');
+    if (reset === 'true') {
+      handleReset(false); // No mostrar toast en el reinicio desde URL
+    } else {
+       setParticipants(defaultParticipants);
+    }
   }, []);
 
   const handleParticipantsLoad = (newParticipants: string[]) => {
@@ -88,14 +96,16 @@ export default function Home() {
     }
   };
 
-  const handleReset = () => {
+  const handleReset = (showToast = true) => {
     setParticipants([]);
     setWinner(null);
     setCelebrationData(null);
-    toast({
-      title: 'Sorteo reiniciado',
-      description: 'Carga una nueva lista de participantes.',
-    });
+    if (showToast) {
+      toast({
+        title: 'Sorteo reiniciado',
+        description: 'Carga una nueva lista de participantes.',
+      });
+    }
   };
 
   const handleModalClose = () => {
@@ -153,25 +163,6 @@ export default function Home() {
                 </>
               )}
             </Button>
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    onClick={handleReset}
-                    variant="outline"
-                    className="w-full sm:w-auto"
-                    size="lg"
-                    aria-label="Reiniciar sorteo"
-                  >
-                    <RotateCcw />
-                    <span className="sm:hidden ml-2">Reiniciar</span>
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Reiniciar sorteo</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
           </div>
         </div>
       </main>
@@ -186,3 +177,14 @@ export default function Home() {
     </>
   );
 }
+
+export default function Home() {
+  return (
+    <Suspense fallback={<div>Cargando...</div>}>
+      <RafflePage />
+    </Suspense>
+  );
+}
+
+// Add Suspense to your page component
+import { Suspense } from 'react';
