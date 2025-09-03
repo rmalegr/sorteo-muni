@@ -10,8 +10,11 @@ export default function AdminPage() {
   const router = useRouter();
 
   const handleReset = () => {
-    // Redirige a la página de inicio con un parámetro para reiniciar
-    router.push('/?reset=true');
+    // Redirige a la página de inicio para reiniciar
+    router.push('/');
+    setTimeout(() => {
+        window.location.reload();
+    }, 100);
   };
 
   return (

@@ -1,14 +1,14 @@
 
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import ParticipantUploader from '@/components/participant-uploader';
 import ParticipantList from '@/components/participant-list';
 import WinnerModal from '@/components/winner-modal';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, PartyPopper, Users, LogOut } from 'lucide-react';
+import { Loader2, PartyPopper, Users, LogOut, RotateCcw } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   AlertDialog,
@@ -21,7 +21,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-
 
 const defaultParticipants = [
   'Ana García',
@@ -36,30 +35,36 @@ const defaultParticipants = [
   'Daniela Sánchez'
 ];
 
-function RafflePage() {
+export default function Home() {
+  const [isClient, setIsClient] = useState(false);
   const [participants, setParticipants] = useState<string[]>([]);
   const [winner, setWinner] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
   const { toast } = useToast();
-  const searchParams = useSearchParams();
   const router = useRouter();
 
   useEffect(() => {
-    // Pre-cargar el audio
+    // This effect runs only on the client, after the component has mounted.
+    setIsClient(true);
+    
     const audioInstance = new Audio('/celebration.mp3');
     audioInstance.preload = 'auto';
     setAudio(audioInstance);
 
-    const reset = searchParams.get('reset');
-    if (reset === 'true') {
-      handleReset(false); // No mostrar toast en el reinicio desde URL
-      // Limpiar el parámetro de la URL
-      router.replace('/');
+    // Check for reset query param on initial load
+    const searchParams = new URLSearchParams(window.location.search);
+    if (searchParams.get('reset') === 'true') {
+        router.replace('/'); // Clean up URL
+        setParticipants([]); // Reset participants
+        toast({
+          title: 'Sorteo Reiniciado',
+          description: 'Carga una nueva lista para comenzar.',
+        });
     } else {
-       setParticipants(defaultParticipants);
+        setParticipants(defaultParticipants);
     }
-  }, []);
+  }, [router, toast]); // router and toast are stable
 
   const handleParticipantsLoad = (newParticipants: string[]) => {
     setParticipants(newParticipants);
@@ -80,7 +85,6 @@ function RafflePage() {
     }
 
     setIsLoading(true);
-    // Simular una pequeña demora para una mejor experiencia de usuario
     await new Promise(resolve => setTimeout(resolve, 500));
 
     try {
@@ -105,15 +109,13 @@ function RafflePage() {
     }
   };
 
-  const handleReset = (showToast = true) => {
+  const handleReset = () => {
     setParticipants([]);
     setWinner(null);
-    if (showToast) {
-      toast({
-        title: 'Sorteo reiniciado',
-        description: 'Carga una nueva lista de participantes.',
-      });
-    }
+    toast({
+      title: 'Sorteo reiniciado',
+      description: 'Carga una nueva lista de participantes.',
+    });
   };
 
   const handleModalClose = () => {
@@ -123,6 +125,14 @@ function RafflePage() {
       audio.currentTime = 0;
     }
   };
+
+  if (!isClient) {
+    return (
+      <div className="container mx-auto flex min-h-screen flex-col items-center justify-center">
+        <Loader2 className="animate-spin" size={48} />
+      </div>
+    );
+  }
 
   return (
     <>
@@ -152,14 +162,13 @@ function RafflePage() {
       <main className="container mx-auto flex min-h-screen flex-col items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-2xl space-y-8">
           <header className="w-full text-left">
-             <div className="flex items-center gap-4 mb-4">
-                <div>
-                   <h1 className="text-4xl font-black tracking-tight sm:text-5xl md:text-6xl font-headline bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
-                    Sorteo Rápido
-                   </h1>
-                </div>
+            <div className="flex items-center justify-start gap-4 mb-4">
+              <div>
+                <h1 className="text-4xl font-black tracking-tight sm:text-5xl md:text-6xl font-headline bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
+                  Sorteo Rápido
+                </h1>
               </div>
-            
+            </div>
             <p className="mt-4 text-lg text-muted-foreground">
              Importa un CSV, presiona el botón y descubre al ganador con una celebración espectacular.
             </p>
@@ -167,16 +176,23 @@ function RafflePage() {
 
           <Card className="shadow-lg">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Users />
-                Participantes
+              <CardTitle className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Users />
+                  Participantes
+                </div>
+                {participants.length > 0 && (
+                   <Button variant="ghost" size="icon" onClick={handleReset}>
+                      <RotateCcw className="h-5 w-5" />
+                   </Button>
+                )}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               {participants.length === 0 ? (
                 <ParticipantUploader onParticipantsLoad={handleParticipantsLoad} />
               ) : (
-                <ParticipantList participants={participants} onReset={handleReset} />
+                <ParticipantList participants={participants} />
               )}
             </CardContent>
           </Card>
@@ -208,13 +224,5 @@ function RafflePage() {
         />
       )}
     </>
-  );
-}
-
-export default function Home() {
-  return (
-    <Suspense fallback={<div>Cargando...</div>}>
-      <RafflePage />
-    </Suspense>
   );
 }

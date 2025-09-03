@@ -1,12 +1,13 @@
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Button } from './ui/button';
+import { RotateCcw } from 'lucide-react';
 
 interface ParticipantListProps {
   participants: string[];
-  onReset: () => void;
 }
 
-export default function ParticipantList({ participants, onReset }: ParticipantListProps) {
+export default function ParticipantList({ participants }: ParticipantListProps) {
   return (
     <>
       <ScrollArea className="h-72 w-full rounded-md border p-4">
