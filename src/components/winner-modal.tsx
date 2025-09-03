@@ -1,17 +1,18 @@
 
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import type { GenerateCelebrationOutput } from '@/ai/flows/generative-celebration';
 import { Award } from 'lucide-react';
+import type { CelebrationData } from '@/lib/types';
+
 
 interface WinnerModalProps {
   isOpen: boolean;
   onClose: () => void;
   winnerName: string;
-  celebrationData: GenerateCelebrationOutput;
+  celebrationData: CelebrationData;
 }
 
 const ConfettiPiece = ({ id, style }: { id: number, style: React.CSSProperties }) => (
@@ -19,17 +20,6 @@ const ConfettiPiece = ({ id, style }: { id: number, style: React.CSSProperties }
 );
 
 const WinnerModal = ({ isOpen, onClose, winnerName, celebrationData }: WinnerModalProps) => {
-  useEffect(() => {
-    if (isOpen && celebrationData.audioUri) {
-      const audioInstance = new Audio(celebrationData.audioUri);
-      audioInstance.play().catch(e => console.error("Audio playback failed:", e));
-
-      return () => {
-        audioInstance.pause();
-        audioInstance.currentTime = 0;
-      };
-    }
-  }, [isOpen, celebrationData.audioUri]);
 
   const confettiPieces = useMemo(() => {
       if (!isOpen) return [];
@@ -52,7 +42,7 @@ const WinnerModal = ({ isOpen, onClose, winnerName, celebrationData }: WinnerMod
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md w-full p-0 border-none bg-transparent shadow-none overflow-hidden" onInteractOutside={(e) => e.preventDefault()}>
+      <DialogContent className="max-w-md w-full p-0 border-none bg-transparent shadow-none overflow-hidden" onInteractOutside={(e) => { e.preventDefault(); onClose() }}>
         <style>
           {`
             @keyframes fall {

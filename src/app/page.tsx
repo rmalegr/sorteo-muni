@@ -1,9 +1,8 @@
 
 'use client';
 
-import { useState } from 'react';
-import type { GenerateCelebrationOutput } from '@/ai/flows/generative-celebration';
-import { generateCelebration } from '@/ai/flows/generative-celebration';
+import { useState, useEffect } from 'react';
+import type { CelebrationData } from '@/lib/types';
 import ParticipantUploader from '@/components/participant-uploader';
 import ParticipantList from '@/components/participant-list';
 import WinnerModal from '@/components/winner-modal';
@@ -29,9 +28,17 @@ const defaultParticipants = [
 export default function Home() {
   const [participants, setParticipants] = useState<string[]>(defaultParticipants);
   const [winner, setWinner] = useState<string | null>(null);
-  const [celebrationData, setCelebrationData] = useState<GenerateCelebrationOutput | null>(null);
+  const [celebrationData, setCelebrationData] = useState<CelebrationData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
   const { toast } = useToast();
+
+  useEffect(() => {
+    // Pre-cargar el audio
+    const audioInstance = new Audio('/celebration.mp3');
+    audioInstance.preload = 'auto';
+    setAudio(audioInstance);
+  }, []);
 
   const handleParticipantsLoad = (newParticipants: string[]) => {
     setParticipants(newParticipants);
@@ -52,20 +59,30 @@ export default function Home() {
     }
 
     setIsLoading(true);
+    // Simular una pequeña demora para una mejor experiencia de usuario
+    await new Promise(resolve => setTimeout(resolve, 500));
+
     try {
       const winnerName = participants[Math.floor(Math.random() * participants.length)];
       setWinner(winnerName);
 
-      const celebration = await generateCelebration({ winnerName });
-      setCelebrationData(celebration);
+      setCelebrationData({
+        animationPrompt: '¡Una explosión de confeti y celebración para el ganador!',
+      });
+      
+      if (audio) {
+        audio.currentTime = 0;
+        audio.play().catch(e => console.error("Audio playback failed:", e));
+      }
+
     } catch (error) {
-      console.error('Error generating celebration:', error);
+      console.error('Error during draw:', error);
       toast({
         variant: 'destructive',
-        title: 'Error en la celebración',
-        description: 'No se pudo generar la animación del ganador. Por favor, inténtalo de nuevo.',
+        title: 'Error en el sorteo',
+        description: 'Ocurrió un error al seleccionar al ganador. Por favor, inténtalo de nuevo.',
       });
-      setWinner(null); // Reset winner if celebration fails
+      setWinner(null);
     } finally {
       setIsLoading(false);
     }
@@ -84,6 +101,10 @@ export default function Home() {
   const handleModalClose = () => {
     setWinner(null);
     setCelebrationData(null);
+    if (audio) {
+      audio.pause();
+      audio.currentTime = 0;
+    }
   };
 
   return (
