@@ -2,7 +2,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import ParticipantUploader from '@/components/participant-uploader';
 import ParticipantList from '@/components/participant-list';
 import WinnerModal from '@/components/winner-modal';
@@ -30,23 +29,13 @@ function RaffleContent() {
   const [isLoading, setIsLoading] = useState(false);
   const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
   const { toast } = useToast();
-  const router = useRouter();
 
   useEffect(() => {
     const audioInstance = new Audio('/celebration.mp3');
     audioInstance.preload = 'auto';
     setAudio(audioInstance);
 
-    const searchParams = new URLSearchParams(window.location.search);
-    if (searchParams.get('reset') === 'true') {
-        const newUrl = window.location.pathname;
-        window.history.replaceState({}, '', newUrl);
-        setParticipants([]);
-        toast({
-          title: 'Sorteo Reiniciado',
-          description: 'Carga una nueva lista para comenzar.',
-        });
-    } else if (participants.length === 0) {
+    if (participants.length === 0) {
       setParticipants(defaultParticipants);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -114,11 +103,6 @@ function RaffleContent() {
   
   return (
     <>
-      <div className="absolute top-4 right-4">
-        <Button variant="ghost" size="icon" onClick={() => router.push('/admin')}>
-           <RotateCcw className="h-5 w-5" />
-        </Button>
-      </div>
       <main className="container mx-auto flex min-h-screen flex-col items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-2xl space-y-8">
           <header className="w-full text-left">
