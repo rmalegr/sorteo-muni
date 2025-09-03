@@ -24,7 +24,7 @@ const WinnerModal = ({ isOpen, onClose, winnerName, celebrationData }: WinnerMod
   const confettiPieces = useMemo(() => {
       if (!isOpen) return [];
       const pieces = [];
-      const colors = ['#D6007A', '#00D6A2', '#FFD700', '#FFFFFF'];
+      const colors = ['#007BFF', '#28A745', '#FFD700', '#FFFFFF'];
       for (let i = 0; i < 150; i++) {
           pieces.push({
               id: i,
