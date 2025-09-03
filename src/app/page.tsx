@@ -24,8 +24,7 @@ const defaultParticipants = [
   'Daniela Sánchez'
 ];
 
-export default function Home() {
-  const [isClient, setIsClient] = useState(false);
+function RaffleContent() {
   const [participants, setParticipants] = useState<string[]>([]);
   const [winner, setWinner] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -34,8 +33,6 @@ export default function Home() {
   const router = useRouter();
 
   useEffect(() => {
-    setIsClient(true);
-    
     const audioInstance = new Audio('/celebration.mp3');
     audioInstance.preload = 'auto';
     setAudio(audioInstance);
@@ -49,10 +46,11 @@ export default function Home() {
           title: 'Sorteo Reiniciado',
           description: 'Carga una nueva lista para comenzar.',
         });
-    } else {
-        setParticipants(defaultParticipants);
+    } else if (participants.length === 0) {
+      setParticipants(defaultParticipants);
     }
-  }, [toast]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleParticipantsLoad = (newParticipants: string[]) => {
     setParticipants(newParticipants);
@@ -113,15 +111,7 @@ export default function Home() {
       audio.currentTime = 0;
     }
   };
-
-  if (!isClient) {
-    return (
-      <div className="container mx-auto flex min-h-screen flex-col items-center justify-center">
-        <Loader2 className="animate-spin" size={48} />
-      </div>
-    );
-  }
-
+  
   return (
     <>
       <div className="absolute top-4 right-4">
@@ -195,4 +185,22 @@ export default function Home() {
       )}
     </>
   );
+}
+
+export default function Home() {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  if (!isClient) {
+    return (
+      <div className="container mx-auto flex min-h-screen flex-col items-center justify-center">
+        <Loader2 className="animate-spin" size={48} />
+      </div>
+    );
+  }
+
+  return <RaffleContent />;
 }
