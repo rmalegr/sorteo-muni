@@ -133,10 +133,10 @@ function RafflePage() {
       </div>
       <main className="container mx-auto flex min-h-screen flex-col items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-2xl space-y-8">
-          <header className="text-center">
-             <div className="flex justify-center mb-4">
+          <header className="text-left">
+             <div className="flex justify-start mb-4">
                 <Image
-                  src="https://picsum.photos/128/128"
+                  src="/logo-muni.png"
                   alt="Sorteo Rápido Logo"
                   width={128}
                   height={128}
@@ -148,7 +148,7 @@ function RafflePage() {
               Sorteo Rápido
             </h1>
             <p className="mt-4 text-lg text-muted-foreground">
-              Importa un CSV, presiona el botón y descubre al ganador con una celebración espectacular.
+             Texto alternativo Importa un CSV, presiona el botón y descubre al ganador con una celebración espectacular.
             </p>
           </header>
 
