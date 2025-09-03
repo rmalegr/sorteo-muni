@@ -59,7 +59,7 @@ function RafflePage() {
     } else {
        setParticipants(defaultParticipants);
     }
-  }, [searchParams, router]);
+  }, []);
 
   const handleParticipantsLoad = (newParticipants: string[]) => {
     setParticipants(newParticipants);

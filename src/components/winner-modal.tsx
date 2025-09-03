@@ -4,7 +4,7 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Award, PartyPopper } from 'lucide-react';
-import { useMemo } from 'react';
+import { useState, useEffect } from 'react';
 
 interface WinnerModalProps {
   isOpen: boolean;
@@ -12,7 +12,12 @@ interface WinnerModalProps {
   winnerName: string;
 }
 
-const ConfettiPiece = ({ id, style }: { id: number; style: React.CSSProperties }) => (
+interface ConfettiPieceData {
+  id: number;
+  style: React.CSSProperties;
+}
+
+const ConfettiPiece = ({ id, style }: ConfettiPieceData) => (
   <div
     key={id}
     className="absolute h-2 w-1.5 top-[-20px] bg-yellow-400"
@@ -20,33 +25,36 @@ const ConfettiPiece = ({ id, style }: { id: number; style: React.CSSProperties }
   />
 );
 
-
 const WinnerModal = ({ isOpen, onClose, winnerName }: WinnerModalProps) => {
+  const [confettiPieces, setConfettiPieces] = useState<ConfettiPieceData[]>([]);
 
-  const confettiPieces = useMemo(() => {
-    if (!isOpen) return [];
-    const pieces = [];
-    const colors = ['#007BFF', '#28A745', '#FFD700', '#FFFFFF'];
-    for (let i = 0; i < 100; i++) {
+  useEffect(() => {
+    if (isOpen) {
+      const pieces: ConfettiPieceData[] = [];
+      const colors = ['#007BFF', '#28A745', '#FFD700', '#FFFFFF'];
+      for (let i = 0; i < 100; i++) {
         pieces.push({
-            id: i,
-            style: {
-                left: `${Math.random() * 100}%`,
-                backgroundColor: colors[Math.floor(Math.random() * colors.length)],
-                transform: `rotate(${Math.random() * 360}deg)`,
-                animation: `fall ${Math.random() * 2 + 3}s ${Math.random() * 2}s linear infinite`,
-            }
+          id: i,
+          style: {
+            left: `${Math.random() * 100}%`,
+            backgroundColor: colors[Math.floor(Math.random() * colors.length)],
+            transform: `rotate(${Math.random() * 360}deg)`,
+            animation: `fall ${Math.random() * 2 + 3}s ${
+              Math.random() * 2
+            }s linear infinite`,
+          },
         });
+      }
+      setConfettiPieces(pieces);
     }
-    return pieces;
-}, [isOpen]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-sm w-full" onInteractOutside={onClose}>
-       <style>
+        <style>
           {`
             @keyframes fall {
               to {
@@ -57,13 +65,15 @@ const WinnerModal = ({ isOpen, onClose, winnerName }: WinnerModalProps) => {
           `}
         </style>
         <div className="absolute inset-0 overflow-hidden rounded-lg pointer-events-none">
-           {confettiPieces.map(p => <ConfettiPiece key={p.id} {...p} />)}
+          {confettiPieces.map((p) => (
+            <ConfettiPiece key={p.id} {...p} />
+          ))}
         </div>
         <DialogHeader>
-            <div className="flex flex-col items-center text-center gap-4 pt-8">
-                <Award className="h-16 w-16 text-primary" />
-                 <DialogTitle className="text-2xl font-bold">¡Felicidades!</DialogTitle>
-            </div>
+          <div className="flex flex-col items-center text-center gap-4 pt-8">
+            <Award className="h-16 w-16 text-primary" />
+            <DialogTitle className="text-2xl font-bold">¡Felicidades!</DialogTitle>
+          </div>
         </DialogHeader>
         <div className="text-center py-4">
           <p className="text-4xl font-black text-primary break-words">{winnerName}</p>
