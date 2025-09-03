@@ -1,16 +1,17 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useState, useEffect, Suspense } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import type { CelebrationData } from '@/lib/types';
 import ParticipantUploader from '@/components/participant-uploader';
 import ParticipantList from '@/components/participant-list';
 import WinnerModal from '@/components/winner-modal';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, PartyPopper, Users } from 'lucide-react';
+import { Loader2, PartyPopper, Users, Ticket, LogOut } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import Link from 'next/link';
 
 const defaultParticipants = [
   'Ana García',
@@ -33,6 +34,7 @@ function RafflePage() {
   const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
   const { toast } = useToast();
   const searchParams = useSearchParams();
+  const router = useRouter();
 
   useEffect(() => {
     // Pre-cargar el audio
@@ -43,10 +45,12 @@ function RafflePage() {
     const reset = searchParams.get('reset');
     if (reset === 'true') {
       handleReset(false); // No mostrar toast en el reinicio desde URL
+      // Limpiar el parámetro de la URL
+      router.replace('/');
     } else {
        setParticipants(defaultParticipants);
     }
-  }, []);
+  }, [searchParams, router]);
 
   const handleParticipantsLoad = (newParticipants: string[]) => {
     setParticipants(newParticipants);
@@ -119,11 +123,18 @@ function RafflePage() {
 
   return (
     <>
+      <div className="absolute top-4 right-4">
+        <Link href="/admin">
+            <Button variant="ghost" size="icon">
+                <LogOut className="h-6 w-6" />
+            </Button>
+        </Link>
+      </div>
       <main className="container mx-auto flex min-h-screen flex-col items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-2xl space-y-8">
           <header className="text-center">
             <h1 className="flex items-center justify-center gap-3 text-4xl font-black tracking-tight sm:text-5xl md:text-6xl font-headline bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
-              <PartyPopper className="h-10 w-10 sm:h-12 sm:w-12 text-primary" />
+              <Ticket className="h-10 w-10 sm:h-12 sm:w-12 text-primary" />
               Sorteo Rápido
             </h1>
             <p className="mt-4 text-lg text-muted-foreground">
@@ -142,7 +153,7 @@ function RafflePage() {
               {participants.length === 0 ? (
                 <ParticipantUploader onParticipantsLoad={handleParticipantsLoad} />
               ) : (
-                <ParticipantList participants={participants} />
+                <ParticipantList participants={participants} onReset={handleReset} />
               )}
             </CardContent>
           </Card>
@@ -185,6 +196,3 @@ export default function Home() {
     </Suspense>
   );
 }
-
-// Add Suspense to your page component
-import { Suspense } from 'react';
