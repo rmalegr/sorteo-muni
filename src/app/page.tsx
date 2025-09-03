@@ -8,19 +8,8 @@ import ParticipantList from '@/components/participant-list';
 import WinnerModal from '@/components/winner-modal';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, PartyPopper, Users, LogOut, RotateCcw } from 'lucide-react';
+import { Loader2, PartyPopper, Users, RotateCcw } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
 
 const defaultParticipants = [
   'Ana García',
@@ -45,18 +34,17 @@ export default function Home() {
   const router = useRouter();
 
   useEffect(() => {
-    // This effect runs only on the client, after the component has mounted.
     setIsClient(true);
     
     const audioInstance = new Audio('/celebration.mp3');
     audioInstance.preload = 'auto';
     setAudio(audioInstance);
 
-    // Check for reset query param on initial load
     const searchParams = new URLSearchParams(window.location.search);
     if (searchParams.get('reset') === 'true') {
-        router.replace('/'); // Clean up URL
-        setParticipants([]); // Reset participants
+        const newUrl = window.location.pathname;
+        window.history.replaceState({}, '', newUrl);
+        setParticipants([]);
         toast({
           title: 'Sorteo Reiniciado',
           description: 'Carga una nueva lista para comenzar.',
@@ -64,7 +52,7 @@ export default function Home() {
     } else {
         setParticipants(defaultParticipants);
     }
-  }, [router, toast]); // router and toast are stable
+  }, [toast]);
 
   const handleParticipantsLoad = (newParticipants: string[]) => {
     setParticipants(newParticipants);
@@ -137,27 +125,9 @@ export default function Home() {
   return (
     <>
       <div className="absolute top-4 right-4">
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button variant="ghost" size="icon" onClick={() => router.push('/admin')}>
-              <LogOut className="h-6 w-6" />
-            </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
-              <AlertDialogDescription>
-                Gracias por participar en el sorteo.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancelar</AlertDialogCancel>
-              <AlertDialogAction onClick={() => window.location.href = 'https://posadas.gov.ar'}>
-                Continuar
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <Button variant="ghost" size="icon" onClick={() => router.push('/admin')}>
+           <RotateCcw className="h-5 w-5" />
+        </Button>
       </div>
       <main className="container mx-auto flex min-h-screen flex-col items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-2xl space-y-8">

@@ -39,13 +39,26 @@ const WinnerModal = ({ isOpen, onClose, winnerName }: WinnerModalProps) => {
             left: `${Math.random() * 100}%`,
             backgroundColor: colors[Math.floor(Math.random() * colors.length)],
             transform: `rotate(${Math.random() * 360}deg)`,
-            animation: `fall ${Math.random() * 2 + 3}s ${
-              Math.random() * 2
-            }s linear infinite`,
+            transition: `transform 5s linear ${Math.random() * 2}s, opacity 5s linear ${Math.random() * 2}s`,
+            transformOrigin: 'top center',
           },
         });
       }
       setConfettiPieces(pieces);
+
+      setTimeout(() => {
+        setConfettiPieces(currentPieces => currentPieces.map(p => ({
+            ...p,
+            style: {
+                ...p.style,
+                transform: `translateY(80vh) rotate(${Math.random() * 360 + 720}deg)`,
+                opacity: 0
+            }
+        })));
+      }, 100);
+
+    } else {
+        setConfettiPieces([]);
     }
   }, [isOpen]);
 
@@ -53,18 +66,8 @@ const WinnerModal = ({ isOpen, onClose, winnerName }: WinnerModalProps) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-sm w-full" onInteractOutside={onClose}>
-        <style>
-          {`
-            @keyframes fall {
-              to {
-                transform: translateY(80vh) rotate(720deg);
-                opacity: 0;
-              }
-            }
-          `}
-        </style>
-        <div className="absolute inset-0 overflow-hidden rounded-lg pointer-events-none">
+      <DialogContent className="max-w-sm w-full overflow-hidden" onInteractOutside={onClose}>
+        <div className="absolute inset-0 pointer-events-none">
           {confettiPieces.map((p) => (
             <ConfettiPiece key={p.id} {...p} />
           ))}
